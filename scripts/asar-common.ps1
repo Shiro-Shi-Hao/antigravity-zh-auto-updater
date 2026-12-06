@@ -267,6 +267,31 @@ function Invoke-SafeAsarInstall([string]$AsarPath, [string]$ReadyPath, [string]$
   }
 }
 
+# 通过 WMI Win32_Process.Create 彻底脱离父进程树与 Job Object（零黑框、父命令结束不被回收）
+function Start-DetachedPowerShell([string]$CommandLine) {
+  try {
+    $startup = New-CimInstance -ClassName Win32_ProcessStartup -Property @{ ShowWindow = [uint16]0 } -ClientOnly -ErrorAction Stop
+    $res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+      CommandLine = $CommandLine
+      ProcessStartupInformation = $startup
+    } -ErrorAction Stop
+    if ($res.ReturnValue -eq 0 -and $res.ProcessId -gt 0) {
+      return [int]$res.ProcessId
+    }
+  } catch {}
+
+  try {
+    $res2 = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $CommandLine } -ErrorAction Stop
+    if ($res2.ReturnValue -eq 0 -and $res2.ProcessId -gt 0) {
+      return [int]$res2.ProcessId
+    }
+  } catch {}
+
+  # 最终回退：Start-Process
+  $proc = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', $CommandLine) -WindowStyle Hidden -PassThru
+  return [int]$proc.Id
+}
+
 # 检查记录的后台 worker PID 是否仍属于本插件脚本
 function Test-ZhWorkerAlive([object]$WorkerPid) {
   if ($null -eq $WorkerPid) { return $false }

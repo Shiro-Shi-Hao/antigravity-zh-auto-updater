@@ -161,7 +161,13 @@ switch ($Mode) {
     $state = Read-ZhState $DataDir
     $workerAlive = Test-ZhWorkerAlive $state['workerPid']
     $logFile = Join-Path $DataDir 'auto-updater.log'
-    $recentLogs = if (Test-Path -LiteralPath $logFile) { @(Get-Content -LiteralPath $logFile -Tail 10 -Encoding UTF8) } else { @() }
+    # 强制转纯字符串数组，避免 PowerShell 5.1 Get-Content 附带的 PSDrive/PSPath 元数据导致 JSON 膨胀
+    $recentLogs = [System.Collections.ArrayList]::new()
+    if (Test-Path -LiteralPath $logFile) {
+      foreach ($ln in (Get-Content -LiteralPath $logFile -Tail 10 -Encoding UTF8)) {
+        [void]$recentLogs.Add([string]$ln)
+      }
+    }
 
     $res = [PSCustomObject]@{
       asarExists = $exists
@@ -172,7 +178,7 @@ switch ($Mode) {
       workerStatus = $state['workerStatus']
       syncedTag = $state['syncedTag']
       dataDir = $DataDir
-      recentLogs = $recentLogs
+      recentLogs = $recentLogs.ToArray()
     }
     [Console]::Out.WriteLine(($res | ConvertTo-Json -Depth 4))
     exit 0
@@ -314,9 +320,12 @@ if (`$Relaunch -and (Test-Path -LiteralPath `$ExePath -PathType Leaf)) {
   Start-Process -FilePath `$ExePath
 }
 "@
-    [System.IO.File]::WriteAllText($runnerPath, $runnerCode, (New-Object System.Text.UTF8Encoding($false)))
-    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $runnerPath) -WindowStyle Hidden
-    [Console]::Out.WriteLine((@{ status = 'scheduled_restart'; version = $ver; tag = $sync.tag } | ConvertTo-Json -Compress))
+    # 使用 UTF-8 with BOM 写入，确保中文 Windows PowerShell 5.1 绝不按 GBK 误解析
+    [System.IO.File]::WriteAllText($runnerPath, $runnerCode, (New-Object System.Text.UTF8Encoding($true)))
+    $cmdLine = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runnerPath`""
+    $runnerPid = Start-DetachedPowerShell -CommandLine $cmdLine
+    Write-ZhLog $DataDir "ApplyNow: 已脱离拉起重启应用进程 PID=$runnerPid (v$ver / $($sync.tag))"
+    [Console]::Out.WriteLine((@{ status = 'scheduled_restart'; version = $ver; tag = $sync.tag; runnerPid = $runnerPid } | ConvertTo-Json -Compress))
     exit 0
   }
 

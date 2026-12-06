@@ -106,23 +106,16 @@ try {
     } catch {}
   }
 
-  # 拉起后台守护进程（自动拉取匹配补丁 + 退出时静默替换）
+  # 通过 WMI 彻底脱离钩子进程树拉起后台守护进程（自动拉取匹配补丁 + 退出时静默替换）
   if (-not $NoSpawn) {
     $workerScript = Join-Path $PSScriptRoot 'auto-worker.ps1'
-    $argList = @(
-      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-      '-File', $workerScript,
-      '-Mode', 'WatchOnExit',
-      '-AsarPath', $AsarPath,
-      '-RepoDir', $RepoDir,
-      '-DataDir', $DataDir
-    )
-    $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -WindowStyle Hidden -PassThru
-    $state['workerPid'] = $proc.Id
+    $cmdLine = "powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$workerScript`" -Mode WatchOnExit -AsarPath `"$AsarPath`" -RepoDir `"$RepoDir`" -DataDir `"$DataDir`""
+    $workerPid = Start-DetachedPowerShell -CommandLine $cmdLine
+    $state['workerPid'] = $workerPid
     $state['workerStatus'] = 'syncing'
     $state['updatedAt'] = (Get-Date).ToString('o')
     Write-ZhState $DataDir $state
-    Write-ZhLog $DataDir "SessionStart 检测到 v$clientVer 汉化失效，已拉起后台自动更新进程 PID=$($proc.Id)"
+    Write-ZhLog $DataDir "SessionStart 检测到 v$clientVer 汉化失效，已脱离拉起后台自动更新进程 PID=$workerPid"
   }
 
   Emit-UserNotice "**[汉化自动更新]** 检测到 Antigravity 已升级至 ``v$clientVer``（汉化失效），已在后台自动拉取对应补丁；**就绪后关闭客户端将自动静默安装**，也可回复「立即应用汉化」立刻重启生效。"
