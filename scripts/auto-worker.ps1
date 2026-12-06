@@ -24,25 +24,37 @@ if ([string]::IsNullOrWhiteSpace($RepoDir)) { $RepoDir = $script:DefaultRepoDir 
 if ([string]::IsNullOrWhiteSpace($ExePath)) { $ExePath = $script:DefaultExePath }
 $DataDir = Get-ZhDataDir $DataDir
 
+# 封装外部 git 调用：避免 PowerShell 5.1 在 Stop 模式下将 git 正常的 stderr 进度信息误判为致命异常
+function Invoke-Git([string[]]$GitArgs) {
+  $prevPref = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $output = @(& git @GitArgs 2>&1 | ForEach-Object { "$_" })
+    return @{ exitCode = $LASTEXITCODE; output = $output }
+  } finally {
+    $ErrorActionPreference = $prevPref
+  }
+}
+
 function Ensure-PatchRepo([string]$Dir) {
   if (-not (Test-Path -LiteralPath (Join-Path $Dir '.git') -PathType Container)) {
     $parent = Split-Path -Parent $Dir
     if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     Write-ZhLog $DataDir "本地仓库不存在，开始克隆: $script:DefaultRepoUrl"
-    & git clone --depth 1 $script:DefaultRepoUrl $Dir 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'git clone 汉化仓库失败' }
+    $res = Invoke-Git @('clone', '--depth', '1', $script:DefaultRepoUrl, $Dir)
+    if ($res.exitCode -ne 0) { throw "git clone 汉化仓库失败: $($res.output -join ' ')" }
   }
 }
 
-# 从远端 tags 中选择与客户端版本完全匹配的最高修订 tag（如 2.37.0 -> 优先 v2.37.0.2 > v2.37.0.1 > v2.37.0）
+# 从远端 tags 中选择与客户端版本完全匹配的最高修订 tag（如 2.38.0 -> 优先 v2.38.0.1 > v2.38.0）
 function Find-BestMatchingTag([string]$Dir, [string]$ClientVer) {
-  $rawTags = & git -C $Dir ls-remote --tags origin 2>&1
-  if ($LASTEXITCODE -ne 0) {
-    throw "无法查询远端 GitHub 标签: $($rawTags -join ' ')"
+  $res = Invoke-Git @('-C', $Dir, 'ls-remote', '--tags', 'origin')
+  if ($res.exitCode -ne 0) {
+    throw "无法查询远端 GitHub 标签: $($res.output -join ' ')"
   }
   $escaped = [regex]::Escape($ClientVer)
   $candidates = @()
-  foreach ($line in $rawTags) {
+  foreach ($line in $res.output) {
     if ($line -match 'refs/tags/([^\s\^]+)$') {
       $tag = $Matches[1]
       if ($tag -match "^[vV]?$escaped(\.\d+)*$") {
@@ -90,9 +102,11 @@ function Sync-PatchForVersion([string]$Dir, [string]$ClientVer) {
   $alreadyOnBestTag = ($localReadyOk -and ($state['syncedTag'] -eq $bestTag))
   if (-not $alreadyOnBestTag) {
     Write-ZhLog $DataDir "匹配到远端标签 $bestTag，开始拉取..."
-    & git -C $Dir fetch --depth 1 origin "tag" $bestTag 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-      & git -C $Dir checkout -f FETCH_HEAD -- app.asar.ready 一键更新汉化.bat 双击运行汉化.bat 2>&1 | Out-Null
+    $fetchRes = Invoke-Git @('-C', $Dir, 'fetch', '--depth', '1', 'origin', 'tag', $bestTag)
+    if ($fetchRes.exitCode -eq 0) {
+      [void](Invoke-Git @('-C', $Dir, 'checkout', '-f', 'FETCH_HEAD', '--', 'app.asar.ready'))
+    } else {
+      Write-ZhLog $DataDir "git fetch 失败 (code=$($fetchRes.exitCode)): $($fetchRes.output -join ' ')"
     }
 
     # 校验提取后的 app.asar.ready；若无效则兜底从 GitHub Releases 下载
