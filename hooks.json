@@ -1,0 +1,11 @@
+{
+  "zh-auto-updater-session-check": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/session-hook.ps1",
+        "timeout": 15
+      }
+    ]
+  }
+}

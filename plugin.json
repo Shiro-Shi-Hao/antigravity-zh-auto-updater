@@ -1,0 +1,14 @@
+{
+  "name": "zh-auto-updater",
+  "displayName": "汉化自动更新守护 (ZH Auto Updater)",
+  "version": "1.0.0",
+  "author": "Shiro-Shi-Hao",
+  "homepage": "https://github.com/Shiro-Shi-Hao/antigravity-zh-auto-updater",
+  "repository": "https://github.com/Shiro-Shi-Hao/antigravity-zh-auto-updater",
+  "description": "原生 Antigravity 汉化自动更新插件：会话启动毫秒级检测客户端升级，后台自动拉取匹配版本的中文补丁并在退出客户端时静默应用，也支持对话内一键立即重启生效。",
+  "suggestedPrompts": [
+    "检查当前 Antigravity 汉化与自动更新状态",
+    "立即同步并应用最新汉化补丁",
+    "查看汉化自动更新守护日志"
+  ]
+}
