@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  一键卸载 Antigravity 汉化自动更新守护插件（zh-auto-updater）
+  一键卸载 Antigravity 汉化自动更新插件（zh-auto-updater）
 #>
 param(
   [string]$TargetDir = (Join-Path $env:USERPROFILE '.gemini\config\plugins\zh-auto-updater')

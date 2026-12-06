@@ -1,9 +1,9 @@
 ---
 name: zh-auto-updater
-description: 管理 Antigravity 汉化自动更新守护插件：检查当前汉化与自动更新状态、立即拉取匹配当前客户端版本的中文补丁、立刻重启应用汉化、查看守护日志或还原官方英文原版。当用户询问汉化状态、要求“立即应用汉化”“更新汉化”“查看汉化自动更新日志”或“还原英文版”时使用。
+description: 管理 Antigravity 汉化自动更新插件：检查当前汉化与自动更新状态、立即拉取匹配当前客户端版本的中文补丁、立刻重启应用汉化、查看自动更新日志或还原官方英文原版。当用户询问汉化状态、要求“立即应用汉化”“更新汉化”“查看汉化自动更新日志”或“还原英文版”时使用。
 ---
 
-# Antigravity 汉化自动更新守护操作指南
+# Antigravity 汉化自动更新插件操作指南
 
 本插件脚本位于 `$env:USERPROFILE\.gemini\config\plugins\zh-auto-updater\scripts\auto-worker.ps1`。
 

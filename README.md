@@ -1,11 +1,11 @@
-# 反重力（Antigravity）汉化自动更新守护插件 · ZH Auto Updater
+# 反重力（Antigravity）汉化自动更新插件 · ZH Auto Updater
 
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square)
 ![Antigravity](https://img.shields.io/badge/Antigravity-Native%20Plugin-4285F4?style=flat-square)
 ![Zero Node.js](https://img.shields.io/badge/Node.js-Not%20Required-2EA44F?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
-一个**原生嵌入 Google Antigravity 插件体系**的中文汉化自动更新守护插件。  
+一个**原生嵌入 Google Antigravity 插件体系**的中文汉化自动更新插件。  
 解决「Antigravity 每次官方自动升级都会覆盖 `resources/app.asar`、必须手动重新跑汉化脚本」的痛点——**一次安装，长期静默自动跟进汉化**。
 
 > **为什么做成 Antigravity 原生插件而不是直接写进 `app.asar`？**  
@@ -59,7 +59,7 @@ git clone https://github.com/Shiro-Shi-Hao/antigravity-zh-auto-updater.git "$env
 
 ### 卸载方式
 
-- **临时关闭**：在 Antigravity 客户端左侧 **Customizations（自定义）** 中找到 **`汉化自动更新守护 (ZH Auto Updater)`** 关闭即可。
+- **临时关闭**：在 Antigravity 客户端左侧 **Customizations（自定义）** 中找到 **`汉化自动更新插件 (ZH Auto Updater)`** 关闭即可。
 - **彻底卸载**：运行仓库内的 `.\uninstall.ps1` 或直接删除 `%USERPROFILE%\.gemini\config\plugins\zh-auto-updater\` 目录。
 
 ---
@@ -99,5 +99,5 @@ antigravity-zh-auto-updater/
 
 ## 致谢与免责声明
 
-- 汉化补丁本体与离线预制包由开源社区项目 [liominsb/Antigravity-Chinese-Localization](https://github.com/liominsb/Antigravity-Chinese-Localization)（`antigravity-cn-community`）维护提供，本项目仅作为 Antigravity 原生插件层面的自动检测与安全同步守护封装。
+- 汉化补丁本体与离线预制包由开源社区项目 [liominsb/Antigravity-Chinese-Localization](https://github.com/liominsb/Antigravity-Chinese-Localization)（`antigravity-cn-community`）维护提供，本项目仅作为 Antigravity 原生插件层面的自动检测与安全同步更新封装。
 - 本项目与 Google 官方无任何隶属关系，仅供个人学习与效率提升使用，请遵守软件相关使用条款。

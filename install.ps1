@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  一键安装 Antigravity 汉化自动更新守护插件（zh-auto-updater）
+  一键安装 Antigravity 汉化自动更新插件（zh-auto-updater）
 #>
 param(
   [string]$TargetDir = (Join-Path $env:USERPROFILE '.gemini\config\plugins\zh-auto-updater')
@@ -14,7 +14,7 @@ $srcDir = $PSScriptRoot
 $itemsToCopy = @('plugin.json', 'hooks.json', 'README.md', 'LICENSE', 'scripts', 'skills')
 
 Write-Host "=====================================================" -ForegroundColor Cyan
-Write-Host " Antigravity 汉化自动更新守护插件 (zh-auto-updater) 安装" -ForegroundColor Cyan
+Write-Host " Antigravity 汉化自动更新插件 (zh-auto-updater) 安装" -ForegroundColor Cyan
 Write-Host "=====================================================" -ForegroundColor Cyan
 Write-Host "目标目录: $TargetDir"
 
